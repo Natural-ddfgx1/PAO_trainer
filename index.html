@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PAO Studio — Тренажёр памяти</title>
+  <style>
+    :root {
+      --bg: #0f1318;
+      --surface: #171d24;
+      --surface-2: #1f2731;
+      --border: #2c3745;
+      --text: #eef2f6;
+      --muted: #93a1b2;
+      --accent: #7dd3fc;
+      --good: #4ade80;
+      --warn: #fbbf24;
+      --bad: #fb7185;
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% -10%, #1d2733 0%, var(--bg) 58%);
+      color: var(--text);
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px 48px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 820px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .stats-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .pill strong { color: var(--text); font-weight: 600; }
+
+    .controls {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modes {
+      display: flex;
+      gap: 4px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .mode-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .mode-btn.active {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    select, button.ghost {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 28px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      min-height: 360px;
+      justify-content: space-between;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .timer {
+      font-variant-numeric: tabular-nums;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 15px;
+      color: var(--accent);
+      background: rgba(125, 211, 252, 0.08);
+      border: 1px solid rgba(125, 211, 252, 0.22);
+      padding: 6px 12px;
+      border-radius: 10px;
+    }
+
+    .status-tag {
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .stimulus {
+      text-align: center;
+      padding: 10px 0;
+    }
+
+    .code-big {
+      font-size: clamp(38px, 9vw, 80px);
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      line-height: 1.08;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
+
+    .sub-hint {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .slots {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .slot {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      min-width: 0;
+    }
+
+    .slot .k {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .slot .v {
+      font-size: 17px;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    .slot.highlight {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(125, 211, 252, 0.25);
+    }
+
+    .cue-box {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .cue-box input {
+      flex: 1;
+      min-width: 0;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .cue-box input:focus { border-color: var(--accent); }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.14s ease;
+    }
+
+    .btn.primary {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
+
+    .btn.good { border-color: rgba(74, 222, 128, 0.45); color: var(--good); }
+    .btn.warn { border-color: rgba(251, 191, 36, 0.45); color: var(--warn); }
+    .btn.bad  { border-color: rgba(251, 113, 133, 0.45); color: var(--bad); }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .panel-head h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 650;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .metric {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .metric .lbl { font-size: 11px; color: var(--muted); }
+    .metric .num { font-size: 18px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+
+    .log-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 9px 12px;
+      text-align: left;
+      border-bottom: 1px solid rgba(44, 55, 69, 0.6);
+      white-space: nowrap;
+    }
+
+    th { color: var(--muted); font-weight: 600; font-size: 12px; }
+    tr:last-child td { border-bottom: 0; }
+
+    .badge-good { color: var(--good); }
+    .badge-warn { color: var(--warn); }
+    .badge-bad  { color: var(--bad); }
+
+    .shortcuts {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 600px) {
+      body { padding: 14px 12px 36px; }
+      .card { padding: 20px 16px; border-radius: 20px; min-height: 320px; }
+      .slots { grid-template-columns: 1fr; gap: 8px; }
+      .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .modes { width: 100%; }
+      .mode-btn { flex: 1; text-align: center; padding: 8px 6px; font-size: 12px; }
+      .filters { width: 100%; }
+      .filters select, .filters button { flex: 1 1 auto; }
+      .actions .btn { flex: 1 1 100%; }
+      #rateActions .btn { flex: 1 1 calc(33.3% - 8px); padding: 12px 8px; font-size: 13px; }
+      .shortcuts { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <h1>PAO Studio</h1>
+        <p>Прогрев → спарринг с таймером → 6-значные сцены</p>
+      </div>
+      <div class="stats-bar">
+        <div class="pill">Выучено: <strong id="statMastered">0</strong>/100</div>
+        <div class="pill">Среднее: <strong id="statAvg">—</strong></div>
+        <div class="pill">Попыток: <strong id="statAttempts">0</strong></div>
+      </div>
+    </header>
+
+    <section class="controls">
+      <div class="modes" role="tablist">
+        <button class="mode-btn active" data-mode="warmup">Прогрев</button>
+        <button class="mode-btn" data-mode="drill">Спарринг</button>
+        <button class="mode-btn" data-mode="pao6">6 цифр</button>
+        <button class="mode-btn" data-mode="vault">Хранилище</button>
+      </div>
+
+      <div class="filters">
+        <select id="decadeSelect" title="Диапазон">
+          <option value="all">Все (00–99)</option>
+          <option value="0">00–09</option>
+          <option value="1">10–19</option>
+          <option value="2">20–29</option>
+          <option value="3">30–39</option>
+          <option value="4">40–49</option>
+          <option value="5">50–59</option>
+          <option value="6">60–69</option>
+          <option value="7">70–79</option>
+          <option value="8">80–89</option>
+          <option value="9">90–99</option>
+        </select>
+
+        <select id="directionSelect" title="Направление">
+          <option value="forward">Число → Образ</option>
+          <option value="reverse">Образ → Число</option>
+        </select>
+
+        <button class="ghost" id="importBtn" type="button">Импорт JSON</button>
+        <input id="importFile" type="file" accept="application/json,.json" class="hidden" />
+        <button class="ghost" id="exportBtn" type="button">Экспорт JSON</button>
+        <button class="ghost" id="resetBtn" type="button">Сброс</button>
+      </div>
+    </section>
+
+    <main class="card" id="trainerCard">
+      <div class="card-top">
+        <span class="status-tag" id="statusTag">Новый</span>
+        <div class="timer" id="timer">0.000 с</div>
+      </div>
+
+      <div class="stimulus">
+        <div class="code-big" id="stimulusMain">00</div>
+        <div class="sub-hint" id="stimulusSub">Собери сцену в голове перед раскрытием</div>
+      </div>
+
+      <div class="slots hidden" id="slotsBox">
+        <div class="slot" id="slotP">
+          <div class="k">P · Человек</div>
+          <div class="v" id="valP">—</div>
+        </div>
+        <div class="slot" id="slotA">
+          <div class="k">A · Действие</div>
+          <div class="v" id="valA">—</div>
+        </div>
+        <div class="slot" id="slotO">
+          <div class="k">O · Предмет</div>
+          <div class="v" id="valO">—</div>
+        </div>
+      </div>
+
+      <div class="cue-box hidden" id="cueBox">
+        <input id="cueInput" type="text" placeholder="Кино-якорь (например: в неоне, замедленно, на крыше)..." />
+      </div>
+
+      <div class="actions" id="revealActions">
+        <button class="btn primary" id="revealBtn" type="button">Показать ответ (Space)</button>
+      </div>
+
+      <div class="actions hidden" id="rateActions">
+        <button class="btn good" data-rate="3" type="button">1 · Сразу</button>
+        <button class="btn warn" data-rate="2" type="button">2 · Тупил</button>
+        <button class="btn bad"  data-rate="1" type="button">3 · Забыл</button>
+      </div>
+
+      <div class="actions hidden" id="warmupActions">
+        <button class="btn" id="prevWarmBtn" type="button">← Назад</button>
+        <button class="btn primary" id="nextWarmBtn" type="button">Дальше →</button>
+      </div>
+    </main>
+
+    <section class="panel hidden" id="vaultPanel">
+      <div class="panel-head">
+        <h2>Общее хранилище результатов</h2>
+        <button class="ghost" id="clearHistoryBtn" type="button">Очистить историю</button>
+      </div>
+
+      <div class="summary-grid">
+        <div class="metric">
+          <div class="lbl">Всего попыток</div>
+          <div class="num" id="vaultTotal">0</div>
+        </div>
+        <div class="metric">
+          <div class="lbl">Доля «Сразу»</div>
+          <div class="num" id="vaultAccuracy">0%</div>
+        </div>
+        <div class="metric">
+          <div class="lbl">Лучшее время</div>
+          <div class="num" id="vaultBest">—</div>
+        </div>
+        <div class="metric">
+          <div class="lbl">Сессий в журнале</div>
+          <div class="num" id="vaultSessions">0</div>
+        </div>
+      </div>
+
+      <div class="log-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Время</th>
+              <th>Режим</th>
+              <th>Код / сцена</th>
+              <th>Скорость</th>
+              <th>Оценка</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="shortcuts">
+      Горячие клавиши: <strong>Space / Enter</strong> — раскрыть, <strong>1 / 2 / 3</strong> — оценка в спарринге, <strong>← / →</strong> — в прогреве.
+    </div>
+  </div>
+
+  <script>
+    const BASE_PAO = [
+      ["00","вратарь","отбивает","мяч"],["01","снайпер","целится","винтовка"],["02","фотограф","щёлкает","камера"],["03","пожарный","заливает","шланг"],["04","сапёр","режет","провод"],["05","диджей","крутит","винил"],["06","водолаз","ныряет","акваланг"],["07","агент 007","стреляет","пистолет"],["08","часовщик","заводит","маятник"],["09","хирург","режет","скальпель"],
+      ["10","судья","свистит","свисток"],["11","хоккеист","бьёт","клюшка"],["12","почтальон","кидает","письмо"],["13","чёрный кот","перебегает","зеркало"],["14","шеф-повар","режет","нож"],["15","пианист","играет","рояль"],["16","капитан","крутит","штурвал"],["17","лучник","натягивает","лук"],["18","водитель","крутит","руль"],["19","фокусник","достаёт","шляпа"],
+      ["20","теннисист","подаёт","ракетка"],["21","гонщик","дрифтит","болид"],["22","близнецы","спорят","мяч"],["23","баскетболист","бросает","мяч"],["24","художник","мажет","кисть"],["25","курьер","несёт","коробка"],["26","рыбак","тянет","удочка"],["27","детектив","светит","лупа"],["28","сварщик","варит","маска"],["29","клоун","кидает","торт"],
+      ["30","альпинист","цепляет","карабин"],["31","плотник","пилит","пила"],["32","бармен","трясёт","шейкер"],["33","скульптор","тесёт","долото"],["34","электрик","меряет","тестер"],["35","скрипач","ведёт","смычок"],["36","пловец","рассекает","очки"],["37","фехтовальщик","делает выпад","рапира"],["38","механик","крутит","гаечный ключ"],["39","фокусник-картёжник","тасует","колода"],
+      ["40","пилот","тянет","штурвал"],["41","каменщик","кладёт","мастерок"],["42","дирижёр","взмахивает","палочка"],["43","садовник","стрижёт","секатор"],["44","боксёр","бьёт","перчатки"],["45","музыкант","дует","саксофон"],["46","маячник","крутит","фонарь"],["47","охотник","перезаряжает","ружьё"],["48","ювелир","смотрит","лупа"],["49","иллюзионист","режет","ящик"],
+      ["50","космонавт","парит","шлем"],["51","фельдшер","колет","шприц"],["52","картограф","чертит","компас"],["53","кузнец-оружейник","закаляет","клинок"],["54","пекарь","раскатывает","скалка"],["55","барабанщик","бьёт","палочки"],["56","шкипер","смотрит","бинокль"],["57","метальщик","метает","копьё"],["58","слесарь","зажимает","тиски"],["59","гипнотизёр","качает","маятник"],
+      ["60","лётчик-испытатель","катапультируется","парашют"],["61","столяр","строгает","рубанок"],["62","сомелье","наливает","графин"],["63","реставратор","чистит","кисточка"],["64","маляр","красит","валик"],["65","виолончелист","щиплет","струна"],["66","дайвер","включает","фонарь"],["67","страж","поднимает","алебарда"],["68","настройщик","тянет","камертон"],["69","жонглёр","подбрасывает","булавы"],
+      ["70","астроном","наводит","телескоп"],["71","лесоруб","рубит","топор"],["72","бариста","взбивает","питчер"],["73","гравёр","режет","резец"],["74","мясник","рубит","тесак"],["75","трубач","играет","труба"],["76","штурман","сверяет","карта"],["77","рыцарь","поднимает","щит"],["78","электрик-высотник","затягивает","трос"],["79","мим","тянет","канат"],
+      ["80","радист","крутит","ручка"],["81","кровельщик","прибивает","черепица"],["82","химик","взбалтывает","колба"],["83","чеканщик","бьёт","чекан"],["84","стекольщик","режет","стеклорез"],["85","кузнец","куёт","молот"],["86","гидрограф","опускает","лот"],["87","дуэлянт","вскидывает","дуэльный пистолет"],["88","архивариус","листает","фолиант"],["89","акробат","делает сальто","шест"],
+      ["90","физик","запускает","маятник Ньютона"],["91","дровосек","колет","колун"],["92","парфюмер","распыляет","флакон"],["93","юрист","ставит","печать"],["94","портной","режет","ножницы"],["95","органист","жмёт","педаль"],["96","батискафник","включает","прожектор"],["97","палач","заносит","топор"],["98","инженер","чертит","штангенциркуль"],["99","двойник","копирует","зеркало"]
+    ];
+
+    const STORAGE_KEY = "pao_studio_v2";
+    const MAX_HISTORY = 500;
+    const sessionId = `sess_${Date.now()}`;
+
+    function createDefaultState() {
+      const entries = {};
+      for (const [code, p, a, o] of BASE_PAO) {
+        entries[code] = { code, p, a, o, cue: "", weight: 3, reps: 0, avgMs: null };
+      }
+      return { version: 2, entries, history: [] };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const base = createDefaultState();
+          if (parsed && parsed.entries) {
+            for (const code of Object.keys(base.entries)) {
+              if (parsed.entries[code]) {
+                base.entries[code] = { ...base.entries[code], ...parsed.entries[code] };
+              }
+            }
+          }
+          if (Array.isArray(parsed?.history)) {
+            base.history = parsed.history.slice(0, MAX_HISTORY);
+          }
+          return base;
+        }
+      } catch (_) {}
+      return createDefaultState();
+    }
+
+    let state = loadState();
+    let mode = "warmup";
+    let warmupIdx = 0;
+    let currentPack = null;
+    let currentLabel = "";
+    let revealed = false;
+    let timerStart = 0;
+    let rafId = null;
+    let lastElapsedMs = 0;
+
+    const $ = (id) => document.getElementById(id);
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateStats();
+      renderVault();
+    }
+
+    function getPool() {
+      const dec = $("decadeSelect").value;
+      const all = Object.values(state.entries);
+      if (dec === "all") return all;
+      return all.filter((e) => e.code[0] === dec);
+    }
+
+    function weightedPick(pool) {
+      const total = pool.reduce((acc, e) => acc + Math.max(1, e.weight), 0);
+      let r = Math.random() * total;
+      for (const e of pool) {
+        r -= Math.max(1, e.weight);
+        if (r <= 0) return e;
+      }
+      return pool[pool.length - 1];
+    }
+
+    function startTimer() {
+      stopTimer();
+      timerStart = performance.now();
+      const tick = () => {
+        const dt = (performance.now() - timerStart) / 1000;
+        $("timer").textContent = `${dt.toFixed(3)} с`;
+        rafId = requestAnimationFrame(tick);
+      };
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function stopTimer() {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = null;
+      return performance.now() - timerStart;
+    }
+
+    function statusLabel(entry) {
+      if (entry.reps >= 3 && entry.weight === 1) return "Выучено";
+      if (entry.reps > 0) return "В процессе";
+      return "Новое";
+    }
+
+    function render() {
+      const isVault = mode === "vault";
+      $("trainerCard").classList.toggle("hidden", isVault);
+      $("vaultPanel").classList.toggle("hidden", !isVault);
+      if (isVault) {
+        stopTimer();
+        renderVault();
+        return;
+      }
+
+      const pool = getPool();
+      revealed = false;
+
+      $("slotsBox").classList.add("hidden");
+      $("cueBox").classList.add("hidden");
+      $("revealActions").classList.add("hidden");
+      $("rateActions").classList.add("hidden");
+      $("warmupActions").classList.add("hidden");
+      $("slotP").classList.remove("highlight");
+      $("slotA").classList.remove("highlight");
+      $("slotO").classList.remove("highlight");
+
+      if (mode === "warmup") {
+        stopTimer();
+        $("timer").textContent = "0.000 с";
+        const entry = pool[warmupIdx % pool.length];
+        currentPack = entry;
+        currentLabel = entry.code;
+
+        $("statusTag").textContent = `${statusLabel(entry)} · ${entry.reps} повт.`;
+        $("stimulusMain").textContent = entry.code;
+        $("stimulusSub").textContent = "Рассмотри слоты и добавь свой кино-якорь";
+
+        $("slotsBox").classList.remove("hidden");
+        $("slotP").classList.add("highlight");
+        $("valP").textContent = entry.p;
+        $("valA").textContent = entry.a;
+        $("valO").textContent = entry.o;
+
+        $("cueBox").classList.remove("hidden");
+        $("cueInput").value = entry.cue || "";
+        $("warmupActions").classList.remove("hidden");
+        return;
+      }
+
+      if (mode === "drill") {
+        const entry = weightedPick(pool);
+        currentPack = entry;
+        currentLabel = entry.code;
+        const reverse = $("directionSelect").value === "reverse";
+
+        $("statusTag").textContent = `${statusLabel(entry)} · вес ${entry.weight}`;
+        if (!reverse) {
+          $("stimulusMain").textContent = entry.code;
+          $("stimulusSub").textContent = "Представь образ и нажми «Показать ответ»";
+        } else {
+          const part = [entry.p, entry.a, entry.o][Math.floor(Math.random() * 3)];
+          $("stimulusMain").textContent = part;
+          $("stimulusSub").textContent = "Какое это двузначное число?";
+        }
+        $("revealActions").classList.remove("hidden");
+        startTimer();
+        return;
+      }
+
+      if (mode === "pao6") {
+        const p = weightedPick(pool);
+        const a = weightedPick(pool);
+        const o = weightedPick(pool);
+        currentPack = [p, a, o];
+        currentLabel = `${p.code} ${a.code} ${o.code}`;
+        const reverse = $("directionSelect").value === "reverse";
+
+        $("statusTag").textContent = "Склейка 6 цифр";
+        if (!reverse) {
+          $("stimulusMain").textContent = currentLabel;
+          $("stimulusSub").textContent = "Собери единую сцену P–A–O";
+        } else {
+          $("stimulusMain").textContent = `${p.p} · ${a.a} · ${o.o}`;
+          $("stimulusSub").textContent = "Восстанови 6 цифр по сцене";
+        }
+        $("revealActions").classList.remove("hidden");
+        startTimer();
+      }
+    }
+
+    function reveal() {
+      if (revealed || mode === "warmup" || mode === "vault") return;
+      revealed = true;
+      lastElapsedMs = stopTimer();
+      $("timer").textContent = `${(lastElapsedMs / 1000).toFixed(3)} с`;
+
+      $("slotsBox").classList.remove("hidden");
+      $("slotP").classList.add("highlight");
+      $("slotA").classList.add("highlight");
+      $("slotO").classList.add("highlight");
+
+      if (mode === "drill") {
+        const e = currentPack;
+        $("valP").textContent = e.p;
+        $("valA").textContent = e.a;
+        $("valO").textContent = e.o;
+        $("stimulusSub").textContent = e.cue ? `Якорь: ${e.cue}` : `Код ${e.code}`;
+      } else {
+        const [p, a, o] = currentPack;
+        $("valP").textContent = `${p.p} (${p.code})`;
+        $("valA").textContent = `${a.a} (${a.code})`;
+        $("valO").textContent = `${o.o} (${o.code})`;
+        $("stimulusSub").textContent = `${p.code} ${a.code} ${o.code}`;
+      }
+
+      $("revealActions").classList.add("hidden");
+      $("rateActions").classList.remove("hidden");
+    }
+
+    function rate(score) {
+      const ms = Math.round(lastElapsedMs || 1500);
+      const list = Array.isArray(currentPack) ? currentPack : [currentPack];
+
+      for (const e of list) {
+        const target = state.entries[e.code];
+        target.reps += 1;
+        target.avgMs = target.avgMs == null ? ms : target.avgMs * 0.7 + ms * 0.3;
+        if (score === 3) target.weight = Math.max(1, target.weight - 1);
+        if (score === 2) target.weight = Math.min(5, target.weight + 1);
+        if (score === 1) target.weight = 6;
+      }
+
+      state.history.unshift({
+        ts: new Date().toISOString(),
+        sessionId,
+        mode,
+        direction: $("directionSelect").value,
+        label: currentLabel,
+        ms,
+        score,
+      });
+      if (state.history.length > MAX_HISTORY) {
+        state.history.length = MAX_HISTORY;
+      }
+
+      saveState();
+      render();
+    }
+
+    function updateStats() {
+      const entries = Object.values(state.entries);
+      const mastered = entries.filter((e) => e.reps >= 3 && e.weight === 1).length;
+      const timed = entries.filter((e) => e.avgMs != null);
+      const avg = timed.length
+        ? (timed.reduce((s, e) => s + e.avgMs, 0) / timed.length / 1000).toFixed(2) + " с"
+        : "—";
+      $("statMastered").textContent = mastered;
+      $("statAvg").textContent = avg;
+      $("statAttempts").textContent = state.history.length;
+    }
+
+    function renderVault() {
+      const hist = state.history;
+      const total = hist.length;
+      const goodCount = hist.filter((h) => h.score === 3).length;
+      const accuracy = total ? Math.round((goodCount / total) * 100) : 0;
+      const bestMs = total ? Math.min(...hist.map((h) => h.ms)) : null;
+      const sessions = new Set(hist.map((h) => h.sessionId).filter(Boolean)).size;
+
+      $("vaultTotal").textContent = total;
+      $("vaultAccuracy").textContent = `${accuracy}%`;
+      $("vaultBest").textContent = bestMs != null ? `${(bestMs / 1000).toFixed(3)} с` : "—";
+      $("vaultSessions").textContent = sessions;
+
+      const tbody = $("historyBody");
+      tbody.innerHTML = "";
+      const modeNames = { drill: "Спарринг", pao6: "6 цифр", warmup: "Прогрев" };
+      const scoreInfo = {
+        3: ["Сразу", "badge-good"],
+        2: ["Тупил", "badge-warn"],
+        1: ["Забыл", "badge-bad"],
+      };
+
+      for (const row of hist.slice(0, 50)) {
+        const tr = document.createElement("tr");
+        const dt = new Date(row.ts);
+        const timeStr = Number.isNaN(dt.getTime())
+          ? "—"
+          : dt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        const [sText, sCls] = scoreInfo[row.score] || ["—", ""];
+
+        tr.innerHTML = `
+          <td>${timeStr}</td>
+          <td>${modeNames[row.mode] || row.mode}</td>
+          <td><strong>${row.label}</strong></td>
+          <td>${(row.ms / 1000).toFixed(3)} с</td>
+          <td class="${sCls}">${sText}</td>
+        `;
+        tbody.appendChild(tr);
+      }
+
+      if (!total) {
+        tbody.innerHTML = `<tr><td colspan="5" style="color: var(--muted);">Пока нет записей — проведи пару карточек в «Спарринге» или «6 цифрах».</td></tr>`;
+      }
+    }
+
+    document.querySelectorAll(".mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        mode = btn.dataset.mode;
+        warmupIdx = 0;
+        render();
+      });
+    });
+
+    $("decadeSelect").addEventListener("change", () => { warmupIdx = 0; render(); });
+    $("directionSelect").addEventListener("change", render);
+    $("revealBtn").addEventListener("click", reveal);
+
+    document.querySelectorAll("#rateActions [data-rate]").forEach((btn) => {
+      btn.addEventListener("click", () => rate(Number(btn.dataset.rate)));
+    });
+
+    $("cueInput").addEventListener("input", (e) => {
+      if (mode === "warmup" && currentPack) {
+        state.entries[currentPack.code].cue = e.target.value;
+        saveState();
+      }
+    });
+
+    $("nextWarmBtn").addEventListener("click", () => { warmupIdx += 1; render(); });
+    $("prevWarmBtn").addEventListener("click", () => {
+      const len = getPool().length;
+      warmupIdx = (warmupIdx - 1 + len) % len;
+      render();
+    });
+
+    $("exportBtn").addEventListener("click", () => {
+      const payload = {
+        version: 2,
+        exportedAt: new Date().toISOString(),
+        entries: Object.values(state.entries),
+        history: state.history,
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], {
+        type: "application/json",
+      });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "pao_vault_00_99.json";
+      a.click();
+    });
+
+    $("importBtn").addEventListener("click", () => $("importFile").click());
+    $("importFile").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        const next = createDefaultState();
+        const items = Array.isArray(data) ? data : data?.entries;
+        if (Array.isArray(items)) {
+          for (const item of items) {
+            if (item && next.entries[item.code]) {
+              next.entries[item.code] = { ...next.entries[item.code], ...item };
+            }
+          }
+        }
+        if (Array.isArray(data?.history)) {
+          next.history = data.history.slice(0, MAX_HISTORY);
+        }
+        state = next;
+        saveState();
+        render();
+        alert("Данные и история успешно импортированы.");
+      } catch (_) {
+        alert("Не удалось прочитать JSON-файл.");
+      } finally {
+        e.target.value = "";
+      }
+    });
+
+    $("clearHistoryBtn").addEventListener("click", () => {
+      if (!confirm("Очистить журнал результатов? Веса карточек сохранятся.")) return;
+      state.history = [];
+      saveState();
+    });
+
+    $("resetBtn").addEventListener("click", () => {
+      if (!confirm("Сбросить прогресс, кино-якори и историю результатов?")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      state = createDefaultState();
+      updateStats();
+      render();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (document.activeElement === $("cueInput") || mode === "vault") return;
+      if (mode === "warmup") {
+        if (e.key === "ArrowRight") $("nextWarmBtn").click();
+        if (e.key === "ArrowLeft") $("prevWarmBtn").click();
+        return;
+      }
+      if (!revealed && (e.code === "Space" || e.key === "Enter")) {
+        e.preventDefault();
+        reveal();
+      } else if (revealed) {
+        if (e.key === "1") rate(3);
+        if (e.key === "2") rate(2);
+        if (e.key === "3") rate(1);
+      }
+    });
+
+    updateStats();
+    render();
+  </script>
+</body>
+</html>
