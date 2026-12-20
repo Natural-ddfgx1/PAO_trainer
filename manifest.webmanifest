@@ -1,0 +1,10 @@
+{
+  "name": "PAO Studio",
+  "short_name": "PAO Studio",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f1318",
+  "theme_color": "#0f1318",
+  "orientation": "portrait"
+}
